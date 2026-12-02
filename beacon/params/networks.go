@@ -20,6 +20,7 @@ import (
 	_ "embed"
 
 	"github.com/ethereum/go-ethereum/common"
+	ethparams "github.com/ethereum/go-ethereum/params"
 )
 
 // //go:embed checkpoint_mainnet.hex
@@ -28,7 +29,7 @@ import (
 var (
 	MainnetLightConfig = (&ChainConfig{
 		GenesisValidatorsRoot: common.HexToHash("0xa73c6c40923a73d0ba772eb3791352c8f6cf42bd72c4677e9153d5a14de991e5"),
-		GenesisTime:           1710353050,
+		GenesisTime:           ethparams.XertraMainnetBeaconSchedule.GenesisTime,
 		Checkpoint:            common.HexToHash(""),
 	}).
 		AddFork("GENESIS", 0, []byte{10, 0, 0, 0}).
@@ -36,11 +37,12 @@ var (
 		AddFork("BELLATRIX", 0, []byte{12, 0, 0, 0}).
 		AddFork("CAPELLA", 0, []byte{13, 0, 0, 0}).
 		AddFork("DENEB", 0, []byte{14, 0, 0, 0}).
-		AddFork("ELECTRA", 18446744073709551615, []byte{15, 0, 0, 0})
+		AddFork("ELECTRA", ethparams.XertraMainnetBeaconSchedule.ElectraEpoch, []byte{15, 0, 0, 0}).
+		AddFork("FULU", ethparams.XertraMainnetBeaconSchedule.FuluEpoch, []byte{16, 0, 0, 0})
 
 	AuroriaLightConfig = (&ChainConfig{
 		GenesisValidatorsRoot: common.HexToHash("0xe50761b51cdc83be5f6f20114142d38fce566e1caf210150ab5f6b4b82845a4d"),
-		GenesisTime:           1741097967,
+		GenesisTime:           ethparams.XertraAuroriaBeaconSchedule.GenesisTime,
 		Checkpoint:            common.HexToHash(""),
 	}).
 		AddFork("GENESIS", 0, []byte{10, 0, 10, 20}).
@@ -48,5 +50,6 @@ var (
 		AddFork("BELLATRIX", 0, []byte{12, 0, 10, 20}).
 		AddFork("CAPELLA", 0, []byte{13, 0, 10, 20}).
 		AddFork("DENEB", 0, []byte{14, 0, 10, 20}).
-		AddFork("ELECTRA", 18446744073709551615, []byte{15, 0, 10, 20})
+		AddFork("ELECTRA", ethparams.XertraAuroriaBeaconSchedule.ElectraEpoch, []byte{15, 0, 10, 20}).
+		AddFork("FULU", ethparams.XertraAuroriaBeaconSchedule.FuluEpoch, []byte{16, 0, 10, 20})
 )

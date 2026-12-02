@@ -59,6 +59,7 @@ import (
 	"github.com/ethereum/go-ethereum/p2p/dnsdisc"
 	"github.com/ethereum/go-ethereum/p2p/enode"
 	"github.com/ethereum/go-ethereum/params"
+	"github.com/ethereum/go-ethereum/params/forks"
 	"github.com/ethereum/go-ethereum/rlp"
 	"github.com/ethereum/go-ethereum/rpc"
 	gethversion "github.com/ethereum/go-ethereum/version"
@@ -278,6 +279,20 @@ func New(stack *node.Node, config *ethconfig.Config) (*Ethereum, error) {
 
 	eth.blockchain, err = core.NewBlockChain(chainDb, config.Genesis, eth.engine, options)
 	if err != nil {
+		return nil, err
+	}
+
+	// Xertra: refuse to start if a fork time after Cancun does not fall on the beacon
+	// chain's epoch grid (genesis time + epoch x 480 s), or if Prague / Osaka do not
+	// match the built-in Electra / Fulu epochs. An Osaka override is exempt from the
+	// second rule so that a fork can be postponed together with a consensus-client
+	// config override.
+	var xertraExempt []forks.Fork
+	if config.OverrideOsaka != nil {
+		xertraExempt = append(xertraExempt, forks.Osaka)
+	}
+	if err := eth.blockchain.Config().CheckXertraForkTimes(xertraExempt...); err != nil {
+		eth.blockchain.Stop()
 		return nil, err
 	}
 
