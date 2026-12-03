@@ -28,160 +28,83 @@ import (
 
 // Genesis hashes to enforce below configs on.
 var (
-	MainnetGenesisHash = common.HexToHash("0xd4e56740f876aef8c010b86a40d5f56745a118d0906a34e69aec8c0db1cb8fa3")
-	HoleskyGenesisHash = common.HexToHash("0xb5f7f912443c940f21fd611f12828d75b534364ed9e95ca4e307729a4661bde4")
-	SepoliaGenesisHash = common.HexToHash("0x25a5cc106eea7138acab33231d7160d69cb777ee0c2c553fcddf5138993e6dd9")
-	HoodiGenesisHash   = common.HexToHash("0xbbe312868b376a3001692a646dd2d7d1e4406380dfd86b98aa8a34d1557c971b")
+	MainnetGenesisHash = common.HexToHash("0x5e0a9a5ccf609f52455c4786161fc64a4764b4aeaf1c6489775a0f13b9da0834")
+	AuroriaGenesisHash = common.HexToHash("0x441d6fb23613618b372041ca3daff31103a57389be6c831e8699d9019d3b5c78")
 )
 
 func newUint64(val uint64) *uint64 { return &val }
 
 var (
-	MainnetTerminalTotalDifficulty, _ = new(big.Int).SetString("58_750_000_000_000_000_000_000", 0)
-
 	// MainnetChainConfig is the chain parameters to run a node on the main network.
 	MainnetChainConfig = &ChainConfig{
-		ChainID:                 big.NewInt(1),
-		HomesteadBlock:          big.NewInt(1_150_000),
-		DAOForkBlock:            big.NewInt(1_920_000),
-		DAOForkSupport:          true,
-		EIP150Block:             big.NewInt(2_463_000),
-		EIP155Block:             big.NewInt(2_675_000),
-		EIP158Block:             big.NewInt(2_675_000),
-		ByzantiumBlock:          big.NewInt(4_370_000),
-		ConstantinopleBlock:     big.NewInt(7_280_000),
-		PetersburgBlock:         big.NewInt(7_280_000),
-		IstanbulBlock:           big.NewInt(9_069_000),
-		MuirGlacierBlock:        big.NewInt(9_200_000),
-		BerlinBlock:             big.NewInt(12_244_000),
-		LondonBlock:             big.NewInt(12_965_000),
-		ArrowGlacierBlock:       big.NewInt(13_773_000),
-		GrayGlacierBlock:        big.NewInt(15_050_000),
-		TerminalTotalDifficulty: MainnetTerminalTotalDifficulty, // 58_750_000_000_000_000_000_000
-		ShanghaiTime:            newUint64(1681338455),
-		CancunTime:              newUint64(1710338135),
-		PragueTime:              newUint64(1746612311),
-		OsakaTime:               newUint64(1764798551),
-		BPO1Time:                newUint64(1765290071),
-		BPO2Time:                newUint64(1767747671),
-		DepositContractAddress:  common.HexToAddress("0x00000000219ab540356cbb839cbe05303d7705fa"),
-		Ethash:                  new(EthashConfig),
+		ChainID:                        big.NewInt(105105),
+		HomesteadBlock:                 big.NewInt(0),
+		DAOForkBlock:                   nil,
+		DAOForkSupport:                 true,
+		EIP150Block:                    big.NewInt(0),
+		EIP155Block:                    big.NewInt(0),
+		EIP158Block:                    big.NewInt(0),
+		ByzantiumBlock:                 big.NewInt(0),
+		ConstantinopleBlock:            big.NewInt(0),
+		PetersburgBlock:                big.NewInt(0),
+		IstanbulBlock:                  big.NewInt(0),
+		MuirGlacierBlock:               big.NewInt(0),
+		BerlinBlock:                    big.NewInt(0),
+		LondonBlock:                    big.NewInt(0),
+		ArrowGlacierBlock:              big.NewInt(0),
+		GrayGlacierBlock:               big.NewInt(0),
+		TerminalTotalDifficulty:        big.NewInt(0),
+		ShanghaiTime:                   newUint64(1710353050),
+		CancunTime:                     newUint64(1710353050),
+		StratisMasterNodeForkSupport:   false,
+		StratisMasterNodeForkBlock:     nil,
+		StratisMasterNodeForkV2Support: true,
+		StratisMasterNodeForkV2Block:   big.NewInt(2587200),
+		PragueTime:                     nil,
+		DepositContractAddress:         common.HexToAddress("0x0000000000000000000000000000000000001001"),
+		Ethash:                         new(EthashConfig),
 		BlobScheduleConfig: &BlobScheduleConfig{
 			Cancun: DefaultCancunBlobConfig,
 			Prague: DefaultPragueBlobConfig,
 			Osaka:  DefaultOsakaBlobConfig,
-			BPO1:   DefaultBPO1BlobConfig,
-			BPO2:   DefaultBPO2BlobConfig,
 		},
 	}
-	// HoleskyChainConfig contains the chain parameters to run a node on the Holesky test network.
-	HoleskyChainConfig = &ChainConfig{
-		ChainID:                 big.NewInt(17000),
-		HomesteadBlock:          big.NewInt(0),
-		DAOForkBlock:            nil,
-		DAOForkSupport:          true,
-		EIP150Block:             big.NewInt(0),
-		EIP155Block:             big.NewInt(0),
-		EIP158Block:             big.NewInt(0),
-		ByzantiumBlock:          big.NewInt(0),
-		ConstantinopleBlock:     big.NewInt(0),
-		PetersburgBlock:         big.NewInt(0),
-		IstanbulBlock:           big.NewInt(0),
-		MuirGlacierBlock:        nil,
-		BerlinBlock:             big.NewInt(0),
-		LondonBlock:             big.NewInt(0),
-		ArrowGlacierBlock:       nil,
-		GrayGlacierBlock:        nil,
-		TerminalTotalDifficulty: big.NewInt(0),
-		MergeNetsplitBlock:      nil,
-		ShanghaiTime:            newUint64(1696000704),
-		CancunTime:              newUint64(1707305664),
-		PragueTime:              newUint64(1740434112),
-		OsakaTime:               newUint64(1759308480),
-		BPO1Time:                newUint64(1759800000),
-		BPO2Time:                newUint64(1760389824),
-		DepositContractAddress:  common.HexToAddress("0x4242424242424242424242424242424242424242"),
-		Ethash:                  new(EthashConfig),
+	// AuroriaChainConfig contains the chain parameters to run a node on the Auroria test network.
+	AuroriaChainConfig = &ChainConfig{
+		ChainID:                        big.NewInt(205205),
+		HomesteadBlock:                 big.NewInt(0),
+		DAOForkBlock:                   nil,
+		DAOForkSupport:                 true,
+		EIP150Block:                    big.NewInt(0),
+		EIP155Block:                    big.NewInt(0),
+		EIP158Block:                    big.NewInt(0),
+		ByzantiumBlock:                 big.NewInt(0),
+		ConstantinopleBlock:            big.NewInt(0),
+		PetersburgBlock:                big.NewInt(0),
+		IstanbulBlock:                  big.NewInt(0),
+		MuirGlacierBlock:               big.NewInt(0),
+		BerlinBlock:                    big.NewInt(0),
+		LondonBlock:                    big.NewInt(0),
+		ArrowGlacierBlock:              big.NewInt(0),
+		TerminalTotalDifficulty:        big.NewInt(0),
+		ShanghaiTime:                   newUint64(1741097967),
+		CancunTime:                     newUint64(1741097967),
+		StratisMasterNodeForkSupport:   true,
+		StratisMasterNodeForkBlock:     big.NewInt(46700),
+		StratisMasterNodeForkV2Support: true,
+		StratisMasterNodeForkV2Block:   big.NewInt(245700),
+		PragueTime:                     nil,
+		DepositContractAddress:         common.HexToAddress("0x0000000000000000000000000000000000001001"),
+		Ethash:                         new(EthashConfig),
 		BlobScheduleConfig: &BlobScheduleConfig{
 			Cancun: DefaultCancunBlobConfig,
 			Prague: DefaultPragueBlobConfig,
 			Osaka:  DefaultOsakaBlobConfig,
-			BPO1:   DefaultBPO1BlobConfig,
-			BPO2:   DefaultBPO2BlobConfig,
 		},
 	}
-	// SepoliaChainConfig contains the chain parameters to run a node on the Sepolia test network.
-	SepoliaChainConfig = &ChainConfig{
-		ChainID:                 big.NewInt(11155111),
-		HomesteadBlock:          big.NewInt(0),
-		DAOForkBlock:            nil,
-		DAOForkSupport:          true,
-		EIP150Block:             big.NewInt(0),
-		EIP155Block:             big.NewInt(0),
-		EIP158Block:             big.NewInt(0),
-		ByzantiumBlock:          big.NewInt(0),
-		ConstantinopleBlock:     big.NewInt(0),
-		PetersburgBlock:         big.NewInt(0),
-		IstanbulBlock:           big.NewInt(0),
-		MuirGlacierBlock:        big.NewInt(0),
-		BerlinBlock:             big.NewInt(0),
-		LondonBlock:             big.NewInt(0),
-		ArrowGlacierBlock:       nil,
-		GrayGlacierBlock:        nil,
-		TerminalTotalDifficulty: big.NewInt(17_000_000_000_000_000),
-		MergeNetsplitBlock:      big.NewInt(1735371),
-		ShanghaiTime:            newUint64(1677557088),
-		CancunTime:              newUint64(1706655072),
-		PragueTime:              newUint64(1741159776),
-		OsakaTime:               newUint64(1760427360),
-		BPO1Time:                newUint64(1761017184),
-		BPO2Time:                newUint64(1761607008),
-		DepositContractAddress:  common.HexToAddress("0x7f02c3e3c98b133055b8b348b2ac625669ed295d"),
-		Ethash:                  new(EthashConfig),
-		BlobScheduleConfig: &BlobScheduleConfig{
-			Cancun: DefaultCancunBlobConfig,
-			Prague: DefaultPragueBlobConfig,
-			Osaka:  DefaultOsakaBlobConfig,
-			BPO1:   DefaultBPO1BlobConfig,
-			BPO2:   DefaultBPO2BlobConfig,
-		},
-	}
-	// HoodiChainConfig contains the chain parameters to run a node on the Hoodi test network.
-	HoodiChainConfig = &ChainConfig{
-		ChainID:                 big.NewInt(560048),
-		HomesteadBlock:          big.NewInt(0),
-		DAOForkBlock:            nil,
-		DAOForkSupport:          true,
-		EIP150Block:             big.NewInt(0),
-		EIP155Block:             big.NewInt(0),
-		EIP158Block:             big.NewInt(0),
-		ByzantiumBlock:          big.NewInt(0),
-		ConstantinopleBlock:     big.NewInt(0),
-		PetersburgBlock:         big.NewInt(0),
-		IstanbulBlock:           big.NewInt(0),
-		MuirGlacierBlock:        big.NewInt(0),
-		BerlinBlock:             big.NewInt(0),
-		LondonBlock:             big.NewInt(0),
-		ArrowGlacierBlock:       nil,
-		GrayGlacierBlock:        nil,
-		TerminalTotalDifficulty: big.NewInt(0),
-		MergeNetsplitBlock:      big.NewInt(0),
-		ShanghaiTime:            newUint64(0),
-		CancunTime:              newUint64(0),
-		PragueTime:              newUint64(1742999832),
-		OsakaTime:               newUint64(1761677592),
-		BPO1Time:                newUint64(1762365720),
-		BPO2Time:                newUint64(1762955544),
-		DepositContractAddress:  common.HexToAddress("0x00000000219ab540356cBB839Cbe05303d7705Fa"),
-		Ethash:                  new(EthashConfig),
-		BlobScheduleConfig: &BlobScheduleConfig{
-			Cancun: DefaultCancunBlobConfig,
-			Prague: DefaultPragueBlobConfig,
-			Osaka:  DefaultOsakaBlobConfig,
-			BPO1:   DefaultBPO1BlobConfig,
-			BPO2:   DefaultBPO2BlobConfig,
-		},
-	}
+
+	MainnetTerminalTotalDifficulty = MainnetChainConfig.TerminalTotalDifficulty
+
 	// AllEthashProtocolChanges contains every protocol change (EIPs) introduced
 	// and accepted by the Ethereum core developers into the Ethash consensus.
 	AllEthashProtocolChanges = &ChainConfig{
@@ -420,9 +343,7 @@ var (
 // NetworkNames are user friendly names to use in the chain spec banner.
 var NetworkNames = map[string]string{
 	MainnetChainConfig.ChainID.String(): "mainnet",
-	SepoliaChainConfig.ChainID.String(): "sepolia",
-	HoleskyChainConfig.ChainID.String(): "holesky",
-	HoodiChainConfig.ChainID.String():   "hoodi",
+	AuroriaChainConfig.ChainID.String(): "auroria",
 }
 
 // ChainConfig is the core config which determines the blockchain settings.
@@ -486,6 +407,11 @@ type ChainConfig struct {
 	// always occurs after the genesis block, making this flag irrelevant in
 	// those cases.
 	EnableVerkleAtGenesis bool `json:"enableVerkleAtGenesis,omitempty"`
+
+	StratisMasterNodeForkBlock     *big.Int `json:"stratisMasterNodeForkBlock,omitempty"`
+	StratisMasterNodeForkSupport   bool     `json:"stratisMasterNodeForkSupport,omitempty"`
+	StratisMasterNodeForkV2Block   *big.Int `json:"stratisMasterNodeForkV2Block,omitempty"`
+	StratisMasterNodeForkV2Support bool     `json:"stratisMasterNodeForkV2Support,omitempty"`
 
 	// Various consensus engines
 	Ethash             *EthashConfig       `json:"ethash,omitempty"`
@@ -618,7 +544,7 @@ func (c *ChainConfig) Description() string {
 	case c.Clique != nil:
 		banner += "Consensus: Beacon (proof-of-stake), merged from Clique (proof-of-authority)\n"
 	default:
-		banner += "Consensus: unknown\n"
+		banner += "Consensus: Beacon (proof-of-stake)\n"
 	}
 	banner += "\n"
 
@@ -734,6 +660,16 @@ func (c *ChainConfig) IsHomestead(num *big.Int) bool {
 // IsDAOFork returns whether num is either equal to the DAO fork block or greater.
 func (c *ChainConfig) IsDAOFork(num *big.Int) bool {
 	return isBlockForked(c.DAOForkBlock, num)
+}
+
+// IsStratisMasterNodeFork returns whether num is either equal to the StratisMasterNode fork block or greater.
+func (c *ChainConfig) IsStratisMasterNodeFork(num *big.Int) bool {
+	return isBlockForked(c.StratisMasterNodeForkBlock, num)
+}
+
+// IsStratisMasterNodeForkV2 returns whether num is either equal to the StratisMasterNode fork V2 block or greater.
+func (c *ChainConfig) IsStratisMasterNodeForkV2(num *big.Int) bool {
+	return isBlockForked(c.StratisMasterNodeForkV2Block, num)
 }
 
 // IsEIP150 returns whether num is either equal to the EIP150 fork block or greater.
@@ -1045,6 +981,12 @@ func (c *ChainConfig) checkCompatible(newcfg *ChainConfig, headNumber *big.Int, 
 	}
 	if c.IsDAOFork(headNumber) && c.DAOForkSupport != newcfg.DAOForkSupport {
 		return newBlockCompatError("DAO fork support flag", c.DAOForkBlock, newcfg.DAOForkBlock)
+	}
+	if c.IsStratisMasterNodeFork(headNumber) && c.StratisMasterNodeForkSupport != newcfg.StratisMasterNodeForkSupport {
+		return newBlockCompatError("StratisMasterNode fork support flag", c.StratisMasterNodeForkBlock, newcfg.StratisMasterNodeForkBlock)
+	}
+	if c.IsStratisMasterNodeForkV2(headNumber) && c.StratisMasterNodeForkV2Support != newcfg.StratisMasterNodeForkV2Support {
+		return newBlockCompatError("StratisMasterNode V2 fork support flag", c.StratisMasterNodeForkV2Block, newcfg.StratisMasterNodeForkV2Block)
 	}
 	if isForkBlockIncompatible(c.EIP150Block, newcfg.EIP150Block, headNumber) {
 		return newBlockCompatError("EIP150 fork block", c.EIP150Block, newcfg.EIP150Block)

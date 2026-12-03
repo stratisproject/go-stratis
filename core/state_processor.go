@@ -80,6 +80,13 @@ func (p *StateProcessor) Process(ctx context.Context, block *types.Block, stated
 	if config.DAOForkSupport && config.DAOForkBlock != nil && config.DAOForkBlock.Cmp(block.Number()) == 0 {
 		misc.ApplyDAOHardFork(tracingStateDB)
 	}
+	// StratisMasterNode forks: replace the MasterNode contract bytecode at the fork blocks
+	if config.StratisMasterNodeForkSupport && config.StratisMasterNodeForkBlock != nil && config.StratisMasterNodeForkBlock.Cmp(block.Number()) == 0 {
+		misc.ApplyStratisMasterNodeHardFork(config.ChainID, tracingStateDB)
+	}
+	if config.StratisMasterNodeForkV2Support && config.StratisMasterNodeForkV2Block != nil && config.StratisMasterNodeForkV2Block.Cmp(block.Number()) == 0 {
+		misc.ApplyStratisMasterNodeHardForkV2(config.ChainID, tracingStateDB)
+	}
 	var (
 		context vm.BlockContext
 		signer  = types.MakeSigner(config, header.Number, header.Time)

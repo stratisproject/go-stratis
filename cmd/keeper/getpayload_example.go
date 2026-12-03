@@ -88,7 +88,7 @@ func getInput() []byte {
 	}
 
 	payload := Payload{
-		ChainID: params.HoodiChainConfig.ChainID.Uint64(),
+		ChainID: params.AuroriaChainConfig.ChainID.Uint64(),
 		Block:   &block,
 		Witness: witness,
 	}

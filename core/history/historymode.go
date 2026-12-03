@@ -20,7 +20,6 @@ import (
 	"fmt"
 
 	"github.com/ethereum/go-ethereum/common"
-	"github.com/ethereum/go-ethereum/params"
 )
 
 // HistoryMode configures history pruning.
@@ -79,16 +78,7 @@ type PrunePoint struct {
 // They point to the first post-merge block. Any pruning should truncate *up to* but excluding
 // given block.
 var PrunePoints = map[common.Hash]*PrunePoint{
-	// mainnet
-	params.MainnetGenesisHash: {
-		BlockNumber: 15537393,
-		BlockHash:   common.HexToHash("0x55b11b918355b1ef9c5db810302ebad0bf2544255b530cdce90674d5887bb286"),
-	},
-	// sepolia
-	params.SepoliaGenesisHash: {
-		BlockNumber: 1450409,
-		BlockHash:   common.HexToHash("0x229f6b18ca1552f1d5146deceb5387333f40dc6275aebee3f2c5c4ece07d02db"),
-	},
+	// Xertra: no pre-defined prune points; the upstream entries are Ethereum-specific.
 }
 
 // PrunedHistoryError is returned by APIs when the requested history is pruned.

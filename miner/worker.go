@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/ethereum/go-ethereum/consensus/misc"
 	"github.com/ethereum/go-ethereum/consensus/misc/eip1559"
 	"github.com/ethereum/go-ethereum/consensus/misc/eip4844"
 	"github.com/ethereum/go-ethereum/core"
@@ -172,6 +173,16 @@ func (miner *Miner) generateWork(genParam *generateParams, witness bool) *newPay
 		work.header.RequestsHash = &reqHash
 	}
 
+	// Apply the StratisMasterNode hard forks here to generate the correct stateRoot.
+	// go-stratis 1.1.2 did this inside beacon.FinalizeAndAssemble, right before
+	// Finalize; doing it in front of the call is equivalent and independent of
+	// the engine in use.
+	if cfg := miner.chainConfig; cfg.StratisMasterNodeForkSupport && cfg.StratisMasterNodeForkBlock != nil && cfg.StratisMasterNodeForkBlock.Cmp(work.header.Number) == 0 {
+		misc.ApplyStratisMasterNodeHardFork(cfg.ChainID, work.state)
+	}
+	if cfg := miner.chainConfig; cfg.StratisMasterNodeForkV2Support && cfg.StratisMasterNodeForkV2Block != nil && cfg.StratisMasterNodeForkV2Block.Cmp(work.header.Number) == 0 {
+		misc.ApplyStratisMasterNodeHardForkV2(cfg.ChainID, work.state)
+	}
 	block, err := miner.engine.FinalizeAndAssemble(miner.chain, work.header, work.state, &body, work.receipts)
 	if err != nil {
 		return &newPayloadResult{err: err}

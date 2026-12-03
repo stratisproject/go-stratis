@@ -3910,7 +3910,7 @@ func TestEIP7910Config(t *testing.T) {
 			},
 		}
 	)
-	gspec := core.DefaultHoodiGenesisBlock()
+	gspec := defaultHoodiGenesisBlock()
 	gspec.Config = config
 
 	var testSuite = []struct {

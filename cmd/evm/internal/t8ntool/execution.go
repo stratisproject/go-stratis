@@ -211,6 +211,18 @@ func (pre *Prestate) Apply(vmConfig vm.Config, chainConfig *params.ChainConfig, 
 		chainConfig.DAOForkBlock.Cmp(new(big.Int).SetUint64(pre.Env.Number)) == 0 {
 		misc.ApplyDAOHardFork(statedb)
 	}
+	// StratisMasterNode fork
+	if chainConfig.StratisMasterNodeForkSupport &&
+		chainConfig.StratisMasterNodeForkBlock != nil &&
+		chainConfig.StratisMasterNodeForkBlock.Cmp(new(big.Int).SetUint64(pre.Env.Number)) == 0 {
+		misc.ApplyStratisMasterNodeHardFork(chainConfig.ChainID, statedb)
+	}
+	// StratisMasterNode fork V2
+	if chainConfig.StratisMasterNodeForkV2Support &&
+		chainConfig.StratisMasterNodeForkV2Block != nil &&
+		chainConfig.StratisMasterNodeForkV2Block.Cmp(new(big.Int).SetUint64(pre.Env.Number)) == 0 {
+		misc.ApplyStratisMasterNodeHardForkV2(chainConfig.ChainID, statedb)
+	}
 	evm := vm.NewEVM(vmContext, statedb, chainConfig, vmConfig)
 	if beaconRoot := pre.Env.ParentBeaconBlockRoot; beaconRoot != nil {
 		core.ProcessBeaconBlockRoot(*beaconRoot, evm)

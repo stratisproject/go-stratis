@@ -30,6 +30,24 @@ import (
 	"github.com/ethereum/go-ethereum/rlp"
 )
 
+// The fork IDs below are the ones the live Xertra networks advertise: they were
+// computed with the geth v1.14.7 based client (go-stratis master, 0373d09dd) and
+// must never change for already activated forks, otherwise nodes stop peering.
+const (
+	// Xertra mainnet (chain 105105): only the StratisMasterNode V2 fork is
+	// block-scheduled past genesis, Shanghai/Cancun are active from genesis.
+	mainnetForkV2 = 2587200
+	mainnetSumGen = 0x7ed413a6 // genesis .. V2
+	mainnetSumV2  = 0x0e75372f // V2 ..
+
+	// Auroria testnet (chain 205205): StratisMasterNode V1 and V2 forks.
+	auroriaForkV1 = 46700
+	auroriaForkV2 = 245700
+	auroriaSumGen = 0xaeab4a00 // genesis .. V1
+	auroriaSumV1  = 0xcf0e11c9 // V1 .. V2
+	auroriaSumV2  = 0x6d3f00f2 // V2 ..
+)
+
 // TestCreation tests that different genesis and fork rule combinations result in
 // the correct fork ID.
 func TestCreation(t *testing.T) {
@@ -48,105 +66,26 @@ func TestCreation(t *testing.T) {
 			params.MainnetChainConfig,
 			core.DefaultGenesisBlock().ToBlock(),
 			[]testcase{
-				{0, 0, ID{Hash: checksumToBytes(0xfc64ec04), Next: 1150000}},                    // Unsynced
-				{1149999, 0, ID{Hash: checksumToBytes(0xfc64ec04), Next: 1150000}},              // Last Frontier block
-				{1150000, 0, ID{Hash: checksumToBytes(0x97c2c34c), Next: 1920000}},              // First Homestead block
-				{1919999, 0, ID{Hash: checksumToBytes(0x97c2c34c), Next: 1920000}},              // Last Homestead block
-				{1920000, 0, ID{Hash: checksumToBytes(0x91d1f948), Next: 2463000}},              // First DAO block
-				{2462999, 0, ID{Hash: checksumToBytes(0x91d1f948), Next: 2463000}},              // Last DAO block
-				{2463000, 0, ID{Hash: checksumToBytes(0x7a64da13), Next: 2675000}},              // First Tangerine block
-				{2674999, 0, ID{Hash: checksumToBytes(0x7a64da13), Next: 2675000}},              // Last Tangerine block
-				{2675000, 0, ID{Hash: checksumToBytes(0x3edd5b10), Next: 4370000}},              // First Spurious block
-				{4369999, 0, ID{Hash: checksumToBytes(0x3edd5b10), Next: 4370000}},              // Last Spurious block
-				{4370000, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7280000}},              // First Byzantium block
-				{7279999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7280000}},              // Last Byzantium block
-				{7280000, 0, ID{Hash: checksumToBytes(0x668db0af), Next: 9069000}},              // First and last Constantinople, first Petersburg block
-				{9068999, 0, ID{Hash: checksumToBytes(0x668db0af), Next: 9069000}},              // Last Petersburg block
-				{9069000, 0, ID{Hash: checksumToBytes(0x879d6e30), Next: 9200000}},              // First Istanbul and first Muir Glacier block
-				{9199999, 0, ID{Hash: checksumToBytes(0x879d6e30), Next: 9200000}},              // Last Istanbul and first Muir Glacier block
-				{9200000, 0, ID{Hash: checksumToBytes(0xe029e991), Next: 12244000}},             // First Muir Glacier block
-				{12243999, 0, ID{Hash: checksumToBytes(0xe029e991), Next: 12244000}},            // Last Muir Glacier block
-				{12244000, 0, ID{Hash: checksumToBytes(0x0eb440f6), Next: 12965000}},            // First Berlin block
-				{12964999, 0, ID{Hash: checksumToBytes(0x0eb440f6), Next: 12965000}},            // Last Berlin block
-				{12965000, 0, ID{Hash: checksumToBytes(0xb715077d), Next: 13773000}},            // First London block
-				{13772999, 0, ID{Hash: checksumToBytes(0xb715077d), Next: 13773000}},            // Last London block
-				{13773000, 0, ID{Hash: checksumToBytes(0x20c327fc), Next: 15050000}},            // First Arrow Glacier block
-				{15049999, 0, ID{Hash: checksumToBytes(0x20c327fc), Next: 15050000}},            // Last Arrow Glacier block
-				{15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1681338455}},          // First Gray Glacier block
-				{20000000, 1681338454, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1681338455}}, // Last Gray Glacier block
-				{20000000, 1681338455, ID{Hash: checksumToBytes(0xdce96c2d), Next: 1710338135}}, // First Shanghai block
-				{30000000, 1710338134, ID{Hash: checksumToBytes(0xdce96c2d), Next: 1710338135}}, // Last Shanghai block
-				{30000000, 1710338135, ID{Hash: checksumToBytes(0x9f3d2254), Next: 1746612311}}, // First Cancun block
-				{30000000, 1746022486, ID{Hash: checksumToBytes(0x9f3d2254), Next: 1746612311}}, // Last Cancun block
-				{30000000, 1746612311, ID{Hash: checksumToBytes(0xc376cf8b), Next: 1764798551}}, // First Prague block
-				{30000000, 1764798550, ID{Hash: checksumToBytes(0xc376cf8b), Next: 1764798551}}, // Last Prague block
-				{30000000, 1764798551, ID{Hash: checksumToBytes(0x5167e2a6), Next: 1765290071}}, // First Osaka block
-				{30000000, 1765290070, ID{Hash: checksumToBytes(0x5167e2a6), Next: 1765290071}}, // Last Osaka block
-				{30000000, 1765290071, ID{Hash: checksumToBytes(0xcba2a1c0), Next: 1767747671}}, // First BPO1 block
-				{30000000, 1767747670, ID{Hash: checksumToBytes(0xcba2a1c0), Next: 1767747671}}, // Last BPO1 block
-				{30000000, 1767747671, ID{Hash: checksumToBytes(0x07c9462e), Next: 0}},          // First BPO2 block
-				{50000000, 2000000000, ID{Hash: checksumToBytes(0x07c9462e), Next: 0}},          // Future BPO2 block
+				{0, 1710353050, ID{Hash: checksumToBytes(mainnetSumGen), Next: mainnetForkV2}},       // Genesis (Shanghai and Cancun active from genesis)
+				{1, 1710353065, ID{Hash: checksumToBytes(mainnetSumGen), Next: mainnetForkV2}},       // First block
+				{2587199, 1750000000, ID{Hash: checksumToBytes(mainnetSumGen), Next: mainnetForkV2}}, // Last block before StratisMasterNode V2
+				{2587200, 1750000000, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}},              // First StratisMasterNode V2 block
+				{5596000, 1795843800, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}},              // Recent head
+				{50000000, 2000000000, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}},             // Future block, no further fork scheduled
 			},
 		},
-		// Sepolia test cases
+		// Auroria test cases
 		{
-			params.SepoliaChainConfig,
-			core.DefaultSepoliaGenesisBlock().ToBlock(),
+			params.AuroriaChainConfig,
+			core.DefaultAuroriaGenesisBlock().ToBlock(),
 			[]testcase{
-				{0, 0, ID{Hash: checksumToBytes(0xfe3366e7), Next: 1735371}},                   // Unsynced, last Frontier, Homestead, Tangerine, Spurious, Byzantium, Constantinople, Petersburg, Istanbul, Berlin and first London block
-				{1735370, 0, ID{Hash: checksumToBytes(0xfe3366e7), Next: 1735371}},             // Last London block
-				{1735371, 0, ID{Hash: checksumToBytes(0xb96cbd13), Next: 1677557088}},          // First MergeNetsplit block
-				{1735372, 1677557087, ID{Hash: checksumToBytes(0xb96cbd13), Next: 1677557088}}, // Last MergeNetsplit block
-				{1735372, 1677557088, ID{Hash: checksumToBytes(0xf7f9bc08), Next: 1706655072}}, // First Shanghai block
-				{1735372, 1706655071, ID{Hash: checksumToBytes(0xf7f9bc08), Next: 1706655072}}, // Last Shanghai block
-				{1735372, 1706655072, ID{Hash: checksumToBytes(0x88cf81d9), Next: 1741159776}}, // First Cancun block
-				{1735372, 1741159775, ID{Hash: checksumToBytes(0x88cf81d9), Next: 1741159776}}, // Last Cancun block
-				{1735372, 1741159776, ID{Hash: checksumToBytes(0xed88b5fd), Next: 1760427360}}, // First Prague block
-				{1735372, 1760427359, ID{Hash: checksumToBytes(0xed88b5fd), Next: 1760427360}}, // Last Prague block
-				{1735372, 1760427360, ID{Hash: checksumToBytes(0xe2ae4999), Next: 1761017184}}, // First Osaka block
-				{1735372, 1761017183, ID{Hash: checksumToBytes(0xe2ae4999), Next: 1761017184}}, // Last Osaka block
-				{1735372, 1761017184, ID{Hash: checksumToBytes(0x56078a1e), Next: 1761607008}}, // First BPO1 block
-				{1735372, 1761607007, ID{Hash: checksumToBytes(0x56078a1e), Next: 1761607008}}, // Last BPO1 block
-				{1735372, 1761607008, ID{Hash: checksumToBytes(0x268956b6), Next: 0}},          // First BPO2 block
-				{1735372, 2000000000, ID{Hash: checksumToBytes(0x268956b6), Next: 0}},          // Future BPO2 block
-			},
-		},
-		// Holesky test cases
-		{
-			params.HoleskyChainConfig,
-			core.DefaultHoleskyGenesisBlock().ToBlock(),
-			[]testcase{
-				{0, 0, ID{Hash: checksumToBytes(0xc61a6098), Next: 1696000704}},            // Unsynced, last Frontier, Homestead, Tangerine, Spurious, Byzantium, Constantinople, Petersburg, Istanbul, Berlin, London, Paris block
-				{123, 0, ID{Hash: checksumToBytes(0xc61a6098), Next: 1696000704}},          // First MergeNetsplit block
-				{123, 1696000704, ID{Hash: checksumToBytes(0xfd4f016b), Next: 1707305664}}, // First Shanghai block
-				{123, 1707305663, ID{Hash: checksumToBytes(0xfd4f016b), Next: 1707305664}}, // Last Shanghai block
-				{123, 1707305664, ID{Hash: checksumToBytes(0x9b192ad0), Next: 1740434112}}, // First Cancun block
-				{123, 1740434111, ID{Hash: checksumToBytes(0x9b192ad0), Next: 1740434112}}, // Last Cancun block
-				{123, 1740434112, ID{Hash: checksumToBytes(0xdfbd9bed), Next: 1759308480}}, // First Prague block
-				{123, 1759308479, ID{Hash: checksumToBytes(0xdfbd9bed), Next: 1759308480}}, // Last Prague block
-				{123, 1759308480, ID{Hash: checksumToBytes(0x783def52), Next: 1759800000}}, // First Osaka block
-				{123, 1759799999, ID{Hash: checksumToBytes(0x783def52), Next: 1759800000}}, // Last Osaka block
-				{123, 1759800000, ID{Hash: checksumToBytes(0xa280a45c), Next: 1760389824}}, // First BPO1 block
-				{123, 1760389823, ID{Hash: checksumToBytes(0xa280a45c), Next: 1760389824}}, // Last BPO1 block
-				{123, 1760389824, ID{Hash: checksumToBytes(0x9bc6cb31), Next: 0}},          // First BPO2 block
-				{123, 2000000000, ID{Hash: checksumToBytes(0x9bc6cb31), Next: 0}},          // Future BPO1 block
-			},
-		},
-		// Hoodi test cases
-		{
-			params.HoodiChainConfig,
-			core.DefaultHoodiGenesisBlock().ToBlock(),
-			[]testcase{
-				{0, 0, ID{Hash: checksumToBytes(0xbef71d30), Next: 1742999832}},            // Unsynced, last Frontier, Homestead, Tangerine, Spurious, Byzantium, Constantinople, Petersburg, Istanbul, Berlin, London, Paris, Shanghai, Cancun block
-				{123, 1742999831, ID{Hash: checksumToBytes(0xbef71d30), Next: 1742999832}}, // Last Cancun block
-				{123, 1742999832, ID{Hash: checksumToBytes(0x0929e24e), Next: 1761677592}}, // First Prague block
-				{123, 1761677591, ID{Hash: checksumToBytes(0x0929e24e), Next: 1761677592}}, // Last Prague block
-				{123, 1761677592, ID{Hash: checksumToBytes(0xe7e0e7ff), Next: 1762365720}}, // First Osaka block
-				{123, 1762365719, ID{Hash: checksumToBytes(0xe7e0e7ff), Next: 1762365720}}, // Last Osaka block
-				{123, 1762365720, ID{Hash: checksumToBytes(0x3893353e), Next: 1762955544}}, // First BPO1 block
-				{123, 1762955543, ID{Hash: checksumToBytes(0x3893353e), Next: 1762955544}}, // Last BPO1 block
-				{123, 1762955544, ID{Hash: checksumToBytes(0x23aa1351), Next: 0}},          // First BPO2 block
-				{123, 2000000000, ID{Hash: checksumToBytes(0x23aa1351), Next: 0}},          // Future BPO2 block
+				{0, 1741097967, ID{Hash: checksumToBytes(auroriaSumGen), Next: auroriaForkV1}},     // Genesis (Shanghai and Cancun active from genesis)
+				{46699, 1742000000, ID{Hash: checksumToBytes(auroriaSumGen), Next: auroriaForkV1}}, // Last block before StratisMasterNode V1
+				{46700, 1742000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: auroriaForkV2}},  // First StratisMasterNode V1 block
+				{245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: auroriaForkV2}}, // Last block before StratisMasterNode V2
+				{245700, 1745000000, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}},             // First StratisMasterNode V2 block
+				{2871000, 1795843800, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}},            // Recent head
+				{50000000, 2000000000, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}},           // Future block, no further fork scheduled
 			},
 		},
 	}
@@ -162,227 +101,170 @@ func TestCreation(t *testing.T) {
 // TestValidation tests that a local peer correctly validates and accepts a remote
 // fork ID.
 func TestValidation(t *testing.T) {
-	// Config that has not timestamp enabled
-	// TODO(lightclient): this always needs to be updated when a mainnet timestamp is set.
-	legacyConfig := *params.MainnetChainConfig
-	legacyConfig.ShanghaiTime = nil
-	legacyConfig.CancunTime = nil
-	legacyConfig.PragueTime = nil
-	legacyConfig.OsakaTime = nil
-	legacyConfig.BPO1Time = nil
-	legacyConfig.BPO2Time = nil
+	var (
+		mainnetGenesis = core.DefaultGenesisBlock().ToBlock()
+		auroriaGenesis = core.DefaultAuroriaGenesisBlock().ToBlock()
+		mainnet        = params.MainnetChainConfig
+		auroria        = params.AuroriaChainConfig
+	)
+	// Neither Xertra network has a timestamp fork after genesis yet. To keep the
+	// timestamp based rules covered, derive a config from Auroria that schedules
+	// Prague in the future. Its checksum is derived, not a live network value.
+	const (
+		pragueTime = 2000000000
+		recentTime = 1795843800
+	)
+	timeConfig := *params.AuroriaChainConfig
+	timeConfig.PragueTime = new(uint64)
+	*timeConfig.PragueTime = pragueTime
+	pragueSum := checksumUpdate(auroriaSumV2, pragueTime)
 
 	tests := []struct {
-		config *params.ChainConfig
-		head   uint64
-		time   uint64
-		id     ID
-		err    error
+		config  *params.ChainConfig
+		genesis *types.Block
+		head    uint64
+		time    uint64
+		id      ID
+		err     error
 	}{
 		//------------------
-		// Block based tests
+		// Block based tests (Auroria: two block forks)
 		//------------------
 
-		// Local is mainnet Gray Glacier, remote announces the same. No future fork is announced.
-		{&legacyConfig, 15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 0}, nil},
+		// Local is on the latest fork, remote announces the same. No future fork is announced.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}, nil},
 
-		// Local is mainnet Gray Glacier, remote announces the same. Remote also announces a next fork
-		// at block 0xffffffff, but that is uncertain.
-		{&legacyConfig, 15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: math.MaxUint64}, nil},
+		// Local is on the latest fork, remote announces the same and also a future fork at
+		// a block that local does not know about yet (but has not passed either).
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: math.MaxUint64}, nil},
 
-		// Local is mainnet currently in Byzantium only (so it's aware of Petersburg), remote announces
-		// also Byzantium, but it's not yet aware of Petersburg (e.g. non updated node before the fork).
-		// In this case we don't know if Petersburg passed yet or not.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 0}, nil},
+		// Local is one block before the V2 fork (and aware of it), remote announces the V1
+		// checksum but is not yet aware of V2 (e.g. non updated node before the fork).
+		// In this case we do not know if V2 passed yet or not.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: 0}, nil},
 
-		// Local is mainnet currently in Byzantium only (so it's aware of Petersburg), remote announces
-		// also Byzantium, and it's also aware of Petersburg (e.g. updated node before the fork). We
-		// don't know if Petersburg passed yet (will pass) or not.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7280000}, nil},
+		// Local is one block before the V2 fork, remote announces V1 + knowledge about V2.
+		// Remote is simply out of sync, accept.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: auroriaForkV2}, nil},
 
-		// Local is mainnet currently in Byzantium only (so it's aware of Petersburg), remote announces
-		// also Byzantium, and it's also aware of some random fork (e.g. misconfigured Petersburg). As
-		// neither forks passed at neither nodes, they may mismatch, but we still connect for now.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: math.MaxUint64}, nil},
+		// Local is one block before the V2 fork, remote announces V1 + knowledge about a
+		// fork at an unknown future block. Local is out of sync, accept.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: math.MaxUint64}, nil},
 
-		// Local is mainnet exactly on Petersburg, remote announces Byzantium + knowledge about Petersburg. Remote
+		// Local is at the V2 fork block, remote announces V1 + knowledge about V2. Remote
 		// is simply out of sync, accept.
-		{&legacyConfig, 7280000, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7280000}, nil},
+		{auroria, auroriaGenesis, 245700, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: auroriaForkV2}, nil},
 
-		// Local is mainnet Petersburg, remote announces Byzantium + knowledge about Petersburg. Remote
-		// is simply out of sync, accept.
-		{&legacyConfig, 7987396, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7280000}, nil},
+		// Local is far past V2, remote announces V1 + knowledge about V2. Remote is
+		// definitely out of sync. It may or may not need the fork, we cannot know, accept.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV1), Next: auroriaForkV2}, nil},
 
-		// Local is mainnet Petersburg, remote announces Spurious + knowledge about Byzantium. Remote
-		// is definitely out of sync. It may or may not need the Petersburg update, we don't know yet.
-		{&legacyConfig, 7987396, 0, ID{Hash: checksumToBytes(0x3edd5b10), Next: 4370000}, nil},
+		// Local is far past V2, remote announces the genesis checksum + knowledge about
+		// V1. Remote is definitely out of sync, accept.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumGen), Next: auroriaForkV1}, nil},
 
-		// Local is mainnet Byzantium, remote announces Petersburg. Local is out of sync, accept.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0x668db0af), Next: 0}, nil},
+		// Local is before V2, remote announces V2. Local is out of sync, accept.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}, nil},
 
-		// Local is mainnet Spurious, remote announces Byzantium, but is not aware of Petersburg. Local
-		// out of sync. Local also knows about a future fork, but that is uncertain yet.
-		{&legacyConfig, 4369999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 0}, nil},
+		// Local is before V1, remote announces V1 without knowing about V2. Local is out
+		// of sync (remote checksum is a superset of ours), accept.
+		{auroria, auroriaGenesis, 46699, 1742000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: 0}, nil},
 
-		// Local is mainnet Petersburg. remote announces Byzantium but is not aware of further forks.
-		// Remote needs software update.
-		{&legacyConfig, 7987396, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 0}, ErrRemoteStale},
+		// Local is past V2, remote announces V1 but is not aware of further forks. Remote
+		// needs a software update.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV1), Next: 0}, ErrRemoteStale},
 
-		// Local is mainnet Petersburg, and isn't aware of more forks. Remote announces Petersburg +
-		// 0xffffffff. Local needs software update, reject.
-		{&legacyConfig, 7987396, 0, ID{Hash: checksumToBytes(0x5cddc0e1), Next: 0}, ErrLocalIncompatibleOrStale},
+		// Local is past V2, remote announces the genesis checksum and is not aware of any
+		// fork. Remote needs a software update.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumGen), Next: 0}, ErrRemoteStale},
 
-		// Local is mainnet Byzantium, and is aware of Petersburg. Remote announces Petersburg +
-		// 0xffffffff. Local needs software update, reject.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0x5cddc0e1), Next: 0}, ErrLocalIncompatibleOrStale},
+		// Local is past V2, remote announces the genesis checksum but expects its next
+		// fork at the V2 block instead of the V1 block. Remote is on a different schedule.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumGen), Next: auroriaForkV2}, ErrRemoteStale},
 
-		// Local is mainnet Petersburg, remote is Rinkeby Petersburg.
-		{&legacyConfig, 7987396, 0, ID{Hash: checksumToBytes(0xafec6b27), Next: 0}, ErrLocalIncompatibleOrStale},
+		// Local is past V2, remote announces an unknown checksum (different genesis or
+		// fork schedule).
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet Gray Glacier, far in the future. Remote announces Gopherium (non existing fork)
-		// at some future block 88888888, for itself, but past block for local. Local is incompatible.
-		//
-		// This case detects non-upgraded nodes with majority hash power (typical Ropsten mess).
-		{&legacyConfig, 88888888, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 88888888}, ErrLocalIncompatibleOrStale},
+		// Local is before V2, remote announces an unknown checksum.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet Byzantium. Remote is also in Byzantium, but announces Gopherium (non existing
-		// fork) at block 7279999, before Petersburg. Local is incompatible.
-		{&legacyConfig, 7279999, 0, ID{Hash: checksumToBytes(0xa00bc324), Next: 7279999}, ErrLocalIncompatibleOrStale},
+		// Local is past V2 at some future block 88888888, remote announces V2 + knowledge
+		// about a fork at that very block. Local missed that fork, it is incompatible.
+		{auroria, auroriaGenesis, 88888888, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: 88888888}, ErrLocalIncompatibleOrStale},
 
-		//------------------------------------
-		// Block to timestamp transition tests
-		//------------------------------------
+		// Local is one block before V2, remote announces V1 but with a fork at the block
+		// local is already on. The fork schedules differ, incompatible.
+		{auroria, auroriaGenesis, 245699, 1745000000, ID{Hash: checksumToBytes(auroriaSumV1), Next: 245699}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet currently in Gray Glacier only (so it's aware of Shanghai), remote announces
-		// also Gray Glacier, but it's not yet aware of Shanghai (e.g. non updated node before the fork).
-		// In this case we don't know if Shanghai passed yet or not.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 0}, nil},
+		//------------------
+		// Mainnet (single block fork)
+		//------------------
 
-		// Local is mainnet currently in Gray Glacier only (so it's aware of Shanghai), remote announces
-		// also Gray Glacier, and it's also aware of Shanghai (e.g. updated node before the fork). We
-		// don't know if Shanghai passed yet (will pass) or not.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1681338455}, nil},
+		// Local and remote are both past V2.
+		{mainnet, mainnetGenesis, 5596000, recentTime, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}, nil},
 
-		// Local is mainnet currently in Gray Glacier only (so it's aware of Shanghai), remote announces
-		// also Gray Glacier, and it's also aware of some random fork (e.g. misconfigured Shanghai). As
-		// neither forks passed at neither nodes, they may mismatch, but we still connect for now.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: math.MaxUint64}, nil},
+		// Local is one block before V2, remote announces the same checksum and V2.
+		{mainnet, mainnetGenesis, 2587199, 1750000000, ID{Hash: checksumToBytes(mainnetSumGen), Next: mainnetForkV2}, nil},
 
-		// Local is mainnet exactly on Shanghai, remote announces Gray Glacier + knowledge about Shanghai. Remote
-		// is simply out of sync, accept.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1681338455}, nil},
+		// Local is one block before V2, remote is already past it. Local is out of sync.
+		{mainnet, mainnetGenesis, 2587199, 1750000000, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}, nil},
 
-		// Local is mainnet Shanghai, remote announces Gray Glacier + knowledge about Shanghai. Remote
-		// is simply out of sync, accept.
-		{params.MainnetChainConfig, 20123456, 1681338456, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1681338455}, nil},
+		// Local is past V2, remote is still syncing towards it and knows about it.
+		{mainnet, mainnetGenesis, 5596000, recentTime, ID{Hash: checksumToBytes(mainnetSumGen), Next: mainnetForkV2}, nil},
 
-		// Local is mainnet Shanghai, remote announces Arrow Glacier + knowledge about Gray Glacier. Remote
-		// is definitely out of sync. It may or may not need the Shanghai update, we don't know yet.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0x20c327fc), Next: 15050000}, nil},
+		// Local is past V2, remote never heard of V2 (a client without the mainnet V2
+		// fork block configured). Remote needs a software update.
+		{mainnet, mainnetGenesis, 5596000, recentTime, ID{Hash: checksumToBytes(mainnetSumGen), Next: 0}, ErrRemoteStale},
 
-		// Local is mainnet Gray Glacier, remote announces Shanghai. Local is out of sync, accept.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(0xdce96c2d), Next: 0}, nil},
+		// Local is on mainnet, remote is an Auroria node.
+		{mainnet, mainnetGenesis, 5596000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet Arrow Glacier, remote announces Gray Glacier, but is not aware of Shanghai. Local
-		// out of sync. Local also knows about a future fork, but that is uncertain yet.
-		{params.MainnetChainConfig, 13773000, 0, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 0}, nil},
+		// Local is on Auroria, remote is a mainnet node.
+		{auroria, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(mainnetSumV2), Next: 0}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet Shanghai. remote announces Gray Glacier but is not aware of further forks.
-		// Remote needs software update.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 0}, ErrRemoteStale},
+		//------------------
+		// Timestamp based tests (Auroria with a hypothetical future Prague time)
+		//------------------
 
-		// Local is mainnet Gray Glacier, and isn't aware of more forks. Remote announces Gray Glacier +
-		// 0xffffffff. Local needs software update, reject.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(checksumUpdate(0xf0afd0e3, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		// Local is before Prague (and aware of it), remote announces the same checksum and
+		// the same upcoming fork.
+		{&timeConfig, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: pragueTime}, nil},
 
-		// Local is mainnet Gray Glacier, and is aware of Shanghai. Remote announces Shanghai +
-		// 0xffffffff. Local needs software update, reject.
-		{params.MainnetChainConfig, 15050000, 0, ID{Hash: checksumToBytes(checksumUpdate(0xdce96c2d, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
+		// Local is before Prague, remote is not yet aware of Prague (e.g. a non updated
+		// node before the fork). We do not know if the fork passed for it yet, accept.
+		{&timeConfig, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}, nil},
 
-		// Local is mainnet Gray Glacier, far in the future. Remote announces Gopherium (non existing fork)
-		// at some future timestamp 8888888888, for itself, but past block for local. Local is incompatible.
-		//
-		// This case detects non-upgraded nodes with majority hash power (typical Ropsten mess).
-		{params.MainnetChainConfig, 888888888, 1660000000, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1660000000}, ErrLocalIncompatibleOrStale},
+		// Local is before Prague, remote announces a later, unknown fork time.
+		{&timeConfig, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: math.MaxUint64}, nil},
 
-		// Local is mainnet Gray Glacier. Remote is also in Gray Glacier, but announces Gopherium (non existing
-		// fork) at block 7279999, before Shanghai. Local is incompatible.
-		{params.MainnetChainConfig, 19999999, 1667999999, ID{Hash: checksumToBytes(0xf0afd0e3), Next: 1667999999}, ErrLocalIncompatibleOrStale},
+		// Local is at Prague, remote announces the Prague checksum.
+		{&timeConfig, auroriaGenesis, 9000000, pragueTime, ID{Hash: checksumToBytes(pragueSum), Next: 0}, nil},
 
-		//----------------------
-		// Timestamp based tests
-		//----------------------
+		// Local is past Prague, remote is still before it but knows about it. Remote is
+		// out of sync, accept.
+		{&timeConfig, auroriaGenesis, 9000000, pragueTime + 1, ID{Hash: checksumToBytes(auroriaSumV2), Next: pragueTime}, nil},
 
-		// Local is mainnet Shanghai, remote announces the same. No future fork is announced.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0xdce96c2d), Next: 0}, nil},
+		// Local is before Prague, remote is already on Prague. Local is out of sync.
+		{&timeConfig, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(pragueSum), Next: 0}, nil},
 
-		// Local is mainnet Shanghai, remote announces the same. Remote also announces a next fork
-		// at time 0xffffffff, but that is uncertain.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0xdce96c2d), Next: math.MaxUint64}, nil},
+		// Local is past Prague, remote is not aware of Prague. Remote needs an update.
+		{&timeConfig, auroriaGenesis, 9000000, pragueTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: 0}, ErrRemoteStale},
 
-		// Local is mainnet currently in Shanghai only (so it's aware of Cancun), remote announces
-		// also Shanghai, but it's not yet aware of Cancun (e.g. non updated node before the fork).
-		// In this case we don't know if Cancun passed yet or not.
-		{params.MainnetChainConfig, 20000000, 1668000000, ID{Hash: checksumToBytes(0xdce96c2d), Next: 0}, nil},
+		// Local is before Prague, remote announces a fork at a time local already passed
+		// without forking. The fork schedules differ, incompatible.
+		{&timeConfig, auroriaGenesis, 2871000, recentTime, ID{Hash: checksumToBytes(auroriaSumV2), Next: recentTime}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet currently in Shanghai only (so it's aware of Cancun), remote announces
-		// also Shanghai, and it's also aware of Cancun (e.g. updated node before the fork). We
-		// don't know if Cancun passed yet (will pass) or not.
-		{params.MainnetChainConfig, 20000000, 1668000000, ID{Hash: checksumToBytes(0xdce96c2d), Next: 1710338135}, nil},
+		// Local is past Prague, remote announces a checksum with a further, unknown fork
+		// already applied on top of Prague.
+		{&timeConfig, auroriaGenesis, 9000000, pragueTime, ID{Hash: checksumToBytes(checksumUpdate(pragueSum, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
 
-		// Local is mainnet currently in Shanghai only (so it's aware of Cancun), remote announces
-		// also Shanghai, and it's also aware of some random fork (e.g. misconfigured Cancun). As
-		// neither forks passed at neither nodes, they may mismatch, but we still connect for now.
-		{params.MainnetChainConfig, 20000000, 1668000000, ID{Hash: checksumToBytes(0xdce96c2d), Next: math.MaxUint64}, nil},
-
-		// Local is mainnet exactly on Cancun, remote announces Shanghai + knowledge about Cancun. Remote
-		// is simply out of sync, accept.
-		{params.MainnetChainConfig, 21000000, 1710338135, ID{Hash: checksumToBytes(0xdce96c2d), Next: 1710338135}, nil},
-
-		// Local is mainnet Cancun, remote announces Shanghai + knowledge about Cancun. Remote
-		// is simply out of sync, accept.
-		{params.MainnetChainConfig, 21123456, 1710338136, ID{Hash: checksumToBytes(0xdce96c2d), Next: 1710338135}, nil},
-
-		// Local is mainnet Prague, remote announces Shanghai + knowledge about Cancun. Remote
-		// is definitely out of sync. It may or may not need the Prague update, we don't know yet.
-		{params.MainnetChainConfig, 0, 0, ID{Hash: checksumToBytes(0x3edd5b10), Next: 1710338135}, nil},
-
-		// Local is mainnet Shanghai, remote announces Cancun. Local is out of sync, accept.
-		{params.MainnetChainConfig, 21000000, 1700000000, ID{Hash: checksumToBytes(0x9f3d2254), Next: 0}, nil},
-
-		// Local is mainnet Shanghai, remote announces Cancun, but is not aware of Prague. Local
-		// out of sync. Local also knows about a future fork, but that is uncertain yet.
-		//
-		{params.MainnetChainConfig, 21000000, 1678000000, ID{Hash: checksumToBytes(0xc376cf8b), Next: 0}, nil},
-
-		// Local is mainnet Cancun. remote announces Shanghai but is not aware of further forks.
-		// Remote needs software update.
-		{params.MainnetChainConfig, 21000000, 1710338135, ID{Hash: checksumToBytes(0xdce96c2d), Next: 0}, ErrRemoteStale},
-
-		// Local is mainnet Shanghai, and isn't aware of more forks. Remote announces Shanghai +
-		// 0xffffffff. Local needs software update, reject.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(checksumUpdate(0xdce96c2d, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
-
-		// Local is mainnet Shanghai, and is aware of Cancun. Remote announces Cancun +
-		// 0xffffffff. Local needs software update, reject.
-		{params.MainnetChainConfig, 20000000, 1668000000, ID{Hash: checksumToBytes(checksumUpdate(0x9f3d2254, math.MaxUint64)), Next: 0}, ErrLocalIncompatibleOrStale},
-
-		// Local is mainnet Shanghai, remote is random Shanghai.
-		{params.MainnetChainConfig, 20000000, 1681338455, ID{Hash: checksumToBytes(0x12345678), Next: 0}, ErrLocalIncompatibleOrStale},
-
-		// Local is mainnet BPO2, far in the future. Remote announces Gopherium (non existing fork)
-		// at some future timestamp 8888888888, for itself, but past block for local. Local is incompatible.
-		//
-		// This case detects non-upgraded nodes with majority hash power (typical Ropsten mess).
-		{params.MainnetChainConfig, 88888888, 8888888888, ID{Hash: checksumToBytes(0x07c9462e), Next: 8888888888}, ErrLocalIncompatibleOrStale},
-
-		// Local is mainnet Shanghai. Remote is also in Shanghai, but announces Gopherium (non existing
-		// fork) at timestamp 1668000000, before Cancun. Local is incompatible.
-		{params.MainnetChainConfig, 20999999, 1699999999, ID{Hash: checksumToBytes(0x71147644), Next: 1700000000}, ErrLocalIncompatibleOrStale},
+		// A node that does not have the hypothetical Prague time configured (the current
+		// Auroria config) cannot place a Prague peer's checksum: local needs an update.
+		{auroria, auroriaGenesis, 9000000, pragueTime, ID{Hash: checksumToBytes(pragueSum), Next: 0}, ErrLocalIncompatibleOrStale},
 	}
-	genesis := core.DefaultGenesisBlock().ToBlock()
 	for i, tt := range tests {
-		filter := newFilter(tt.config, genesis, func() (uint64, uint64) { return tt.head, tt.time })
+		filter := newFilter(tt.config, tt.genesis, func() (uint64, uint64) { return tt.head, tt.time })
 		if err := filter(tt.id); err != tt.err {
 			t.Errorf("test %d: validation error mismatch: have %v, want %v", i, err, tt.err)
 		}

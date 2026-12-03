@@ -22,11 +22,9 @@ import (
 	"io/fs"
 	"os"
 
-	"github.com/ethereum/go-ethereum/core/history"
 	"github.com/ethereum/go-ethereum/internal/flags"
 	"github.com/ethereum/go-ethereum/internal/utesting"
 	"github.com/ethereum/go-ethereum/log"
-	"github.com/ethereum/go-ethereum/params"
 	"github.com/ethereum/go-ethereum/rpc"
 	"github.com/urfave/cli/v2"
 )
@@ -131,56 +129,18 @@ func testConfigFromCLI(ctx *cli.Context) (cfg testConfig) {
 
 	// configure test files
 	switch {
-	case ctx.Bool(testMainnetFlag.Name):
-		cfg.fsys = builtinTestFiles
-		if ctx.IsSet(filterQueryFileFlag.Name) {
-			cfg.filterQueryFile = ctx.String(filterQueryFileFlag.Name)
-		} else {
-			cfg.filterQueryFile = "queries/filter_queries_mainnet.json"
-		}
-		if ctx.IsSet(historyTestFileFlag.Name) {
-			cfg.historyTestFile = ctx.String(historyTestFileFlag.Name)
-		} else {
-			cfg.historyTestFile = "queries/history_mainnet.json"
-		}
-		if ctx.IsSet(traceTestFileFlag.Name) {
-			cfg.traceTestFile = ctx.String(traceTestFileFlag.Name)
-		} else {
-			cfg.traceTestFile = "queries/trace_mainnet.json"
-		}
-		if ctx.IsSet(proofTestFileFlag.Name) {
-			cfg.proofTestFile = ctx.String(proofTestFileFlag.Name)
-		} else {
-			cfg.proofTestFile = "queries/proof_mainnet.json"
-		}
-
-		cfg.historyPruneBlock = new(uint64)
-		*cfg.historyPruneBlock = history.PrunePoints[params.MainnetGenesisHash].BlockNumber
-	case ctx.Bool(testSepoliaFlag.Name):
-		cfg.fsys = builtinTestFiles
-		if ctx.IsSet(filterQueryFileFlag.Name) {
-			cfg.filterQueryFile = ctx.String(filterQueryFileFlag.Name)
-		} else {
-			cfg.filterQueryFile = "queries/filter_queries_sepolia.json"
-		}
-		if ctx.IsSet(historyTestFileFlag.Name) {
-			cfg.historyTestFile = ctx.String(historyTestFileFlag.Name)
-		} else {
-			cfg.historyTestFile = "queries/history_sepolia.json"
-		}
-		if ctx.IsSet(traceTestFileFlag.Name) {
-			cfg.traceTestFile = ctx.String(traceTestFileFlag.Name)
-		} else {
-			cfg.traceTestFile = "queries/trace_sepolia.json"
-		}
-		if ctx.IsSet(proofTestFileFlag.Name) {
-			cfg.proofTestFile = ctx.String(proofTestFileFlag.Name)
-		} else {
-			cfg.proofTestFile = "queries/proof_sepolia.json"
-		}
-
-		cfg.historyPruneBlock = new(uint64)
-		*cfg.historyPruneBlock = history.PrunePoints[params.SepoliaGenesisHash].BlockNumber
+	// case ctx.Bool(testMainnetFlag.Name):
+	// 	cfg.fsys = builtinTestFiles
+	// 	cfg.filterQueryFile = "queries/filter_queries_mainnet.json"
+	// 	cfg.historyTestFile = "queries/history_mainnet.json"
+	// 	cfg.historyPruneBlock = new(uint64)
+	// 	*cfg.historyPruneBlock = history.PrunePoints[params.MainnetGenesisHash].BlockNumber
+	// case ctx.Bool(testSepoliaFlag.Name):
+	// 	cfg.fsys = builtinTestFiles
+	// 	cfg.filterQueryFile = "queries/filter_queries_sepolia.json"
+	// 	cfg.historyTestFile = "queries/history_sepolia.json"
+	// 	cfg.historyPruneBlock = new(uint64)
+	// 	*cfg.historyPruneBlock = history.PrunePoints[params.SepoliaGenesisHash].BlockNumber
 	default:
 		cfg.fsys = os.DirFS(".")
 		cfg.filterQueryFile = ctx.String(filterQueryFileFlag.Name)
