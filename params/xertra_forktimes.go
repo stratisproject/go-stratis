@@ -108,8 +108,7 @@ func (c *ChainConfig) CheckXertraForkTimes(exempt ...forks.Fork) error {
 		{"bpo4Time", c.BPO4Time},
 		{"bpo5Time", c.BPO5Time},
 		{"amsterdamTime", c.AmsterdamTime},
-		{"bogotaTime", c.BogotaTime},
-		{"ubtTime", c.UBTTime},
+		{"verkleTime", c.VerkleTime},
 	} {
 		if f.time == nil {
 			continue
