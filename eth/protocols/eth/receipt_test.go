@@ -174,3 +174,66 @@ func TestReceiptList68(t *testing.T) {
 		}
 	}
 }
+
+// TestReceiptListInvalidTrailing checks that an undecodable receipt changes the derived
+// root, so it can't reach the database via EncodeForStorage (backport of upstream #35859).
+func TestReceiptListInvalidTrailing(t *testing.T) {
+	test := receiptsTests[len(receiptsTests)-1]
+	canonDB, _ := rlp.EncodeToBytes(test.input)
+	canonBody, _ := rlp.EncodeToBytes(types.Body{Transactions: test.txs})
+	// A receipt with txType > 0x7f fails to decode in either format.
+	bad, _ := rlp.EncodeToBytes([]any{uint64(128), uint64(1)})
+
+	net69, err := blockReceiptsToNetwork69(canonDB, canonBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rl69 ReceiptList69
+	if err := rlp.DecodeBytes(net69, &rl69); err != nil {
+		t.Fatal(err)
+	}
+	rl69.items.AppendRaw(bad)
+	if types.DeriveSha(rl69.Derivable(), trie.NewStackTrie(nil)) == test.root {
+		t.Fatal("eth/69: invalid trailing receipt did not change the derived root")
+	}
+
+	net68, err := blockReceiptsToNetwork68(canonDB, canonBody)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var rl68 ReceiptList68
+	if err := rlp.DecodeBytes(net68, &rl68); err != nil {
+		t.Fatal(err)
+	}
+	rl68.items.AppendRaw(bad)
+	if types.DeriveSha(rl68.Derivable(), trie.NewStackTrie(nil)) == test.root {
+		t.Fatal("eth/68: invalid trailing receipt did not change the derived root")
+	}
+}
+
+// TestCheckReceiptItemCount checks the receipt-count bound (backport of upstream #35904).
+func TestCheckReceiptItemCount(t *testing.T) {
+	receipts := []*types.Receipt{
+		{Type: types.LegacyTxType, Status: types.ReceiptStatusFailed},
+		{Type: types.DynamicFeeTxType, Status: types.ReceiptStatusSuccessful},
+	}
+	ok69 := NewReceiptList69(receipts)
+	if err := ok69.checkItemCount(); err != nil {
+		t.Fatalf("eth/69: valid receipts rejected: %v", err)
+	}
+	ok68 := NewReceiptList68(receipts)
+	if err := ok68.checkItemCount(); err != nil {
+		t.Fatalf("eth/68: valid receipts rejected: %v", err)
+	}
+	for _, elem := range [][]byte{{0x01}, {0xc1, 0x80}} {
+		var tiny69 ReceiptList69
+		var tiny68 ReceiptList68
+		for range 1000 {
+			tiny69.items.AppendRaw(elem)
+			tiny68.items.AppendRaw(elem)
+		}
+		if tiny69.checkItemCount() == nil || tiny68.checkItemCount() == nil {
+			t.Fatalf("receipt list of %d-byte elements accepted", len(elem))
+		}
+	}
+}

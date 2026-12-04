@@ -331,9 +331,12 @@ func (rl *ReceiptList68) Derivable() types.DerivableList {
 	initBuffers(&rl.buf)
 	return newDerivableRawList(&rl.items, func(data []byte, outbuf *bytes.Buffer) {
 		var r Receipt
-		if r.decode68(data) == nil {
-			r.encodeForHash(rl.buf, outbuf)
+		if r.decode68(data) != nil {
+			// Write invalid data to corrupt the receipt root (backport of upstream #35859)
+			outbuf.WriteByte(0x00)
+			return
 		}
+		r.encodeForHash(rl.buf, outbuf)
 	})
 }
 
@@ -386,9 +389,12 @@ func (rl *ReceiptList69) Derivable() types.DerivableList {
 	initBuffers(&rl.buf)
 	return newDerivableRawList(&rl.items, func(data []byte, outbuf *bytes.Buffer) {
 		var r Receipt
-		if r.decode69(data) == nil {
-			r.encodeForHash(rl.buf, outbuf)
+		if r.decode69(data) != nil {
+			// Write invalid data to corrupt the receipt root (backport of upstream #35859)
+			outbuf.WriteByte(0x00)
+			return
 		}
+		r.encodeForHash(rl.buf, outbuf)
 	})
 }
 
@@ -458,4 +464,21 @@ func txTypesInBody(body rlp.RawValue) (iter.Seq[byte], error) {
 			}
 		}
 	}, nil
+}
+
+// minReceiptEncodedSize is the smallest possible RLP encoding of a network receipt
+// (backport of upstream #35904). eth/68 receipts also carry a bloom, so the bound is loose but safe for both formats.
+const minReceiptEncodedSize = 1 + 4
+
+// checkItemCount rejects a receipt list containing more receipts than can fit in its encoded size.
+func (rl *ReceiptList68) checkItemCount() error { return checkReceiptItemCount(&rl.items) }
+
+// checkItemCount rejects a receipt list containing more receipts than can fit in its encoded size.
+func (rl *ReceiptList69) checkItemCount() error { return checkReceiptItemCount(&rl.items) }
+
+func checkReceiptItemCount(items *rlp.RawList[Receipt]) error {
+	if n := items.Len(); n*minReceiptEncodedSize > len(items.Content()) {
+		return fmt.Errorf("%d receipts in %d bytes", n, len(items.Content()))
+	}
+	return nil
 }

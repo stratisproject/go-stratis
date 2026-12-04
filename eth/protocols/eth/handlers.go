@@ -532,6 +532,11 @@ func handleReceipts[L ReceiptsList](backend Backend, msg Decoder, peer *Peer) er
 	if err != nil {
 		return fmt.Errorf("Receipts: %w", err)
 	}
+	for i := range receiptLists {
+		if err := receiptLists[i].checkItemCount(); err != nil {
+			return fmt.Errorf("Receipts: list %d: %w", i, err)
+		}
+	}
 	buffers := new(receiptListBuffers)
 	for i := range receiptLists {
 		receiptLists[i].setBuffers(buffers)

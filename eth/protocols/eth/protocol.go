@@ -264,6 +264,7 @@ type ReceiptsList interface {
 	setBuffers(*receiptListBuffers)
 	EncodeForStorage() (rlp.RawValue, error)
 	Derivable() types.DerivableList
+	checkItemCount() error
 }
 
 // ReceiptsPacket is the network packet for block receipts distribution with
