@@ -168,6 +168,10 @@ func New(diskdb ethdb.Database, config *Config, isVerkle bool) *Database {
 		db.diskdb = rawdb.NewTable(diskdb, string(rawdb.VerklePrefix))
 		db.hasher = binaryNodeHasher
 	}
+	// Xertra: write the layers of a geth v1.14 journal into the persistent
+	// state before it is discarded below (journal_legacy.go).
+	db.migrateLegacyJournal()
+
 	// Construct the layer tree by resolving the in-disk singleton state
 	// and in-memory layer journal.
 	db.tree = newLayerTree(db.loadLayers())
