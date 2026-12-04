@@ -1633,6 +1633,7 @@ func TestFreezerAncientBytes(t *testing.T) {
 		})
 	}
 }
+
 // TestFreezerMetadataUpgrade checks that a table opens with metadata an earlier
 // version wrote, shorter than the fixed size, keeps its items, and writes the
 // metadata at the fixed size from then on.
