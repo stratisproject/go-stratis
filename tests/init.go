@@ -21,10 +21,15 @@ import (
 	"math/big"
 	"sort"
 
+	"github.com/ethereum/go-ethereum/common"
 	"github.com/ethereum/go-ethereum/params"
 )
 
 func u64(val uint64) *uint64 { return &val }
+
+// ethDepositContract is the deposit contract address the upstream test fixtures use. The fork configs below
+// must not follow params.MainnetChainConfig, whose deposit contract is Xertra's.
+var ethDepositContract = common.HexToAddress("0x00000000219ab540356cbb839cbe05303d7705fa")
 
 // Forks table defines supported forks and their chain config.
 var Forks = map[string]*params.ChainConfig{
@@ -379,7 +384,7 @@ var Forks = map[string]*params.ChainConfig{
 		ShanghaiTime:            u64(0),
 		CancunTime:              u64(0),
 		PragueTime:              u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -404,7 +409,7 @@ var Forks = map[string]*params.ChainConfig{
 		ShanghaiTime:            u64(0),
 		CancunTime:              u64(0),
 		PragueTime:              u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -430,7 +435,7 @@ var Forks = map[string]*params.ChainConfig{
 		CancunTime:              u64(0),
 		PragueTime:              u64(0),
 		OsakaTime:               u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -457,7 +462,7 @@ var Forks = map[string]*params.ChainConfig{
 		CancunTime:              u64(0),
 		PragueTime:              u64(0),
 		OsakaTime:               u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -485,7 +490,7 @@ var Forks = map[string]*params.ChainConfig{
 		PragueTime:              u64(0),
 		OsakaTime:               u64(0),
 		BPO1Time:                u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -514,7 +519,7 @@ var Forks = map[string]*params.ChainConfig{
 		PragueTime:              u64(0),
 		OsakaTime:               u64(0),
 		BPO1Time:                u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -544,7 +549,7 @@ var Forks = map[string]*params.ChainConfig{
 		OsakaTime:               u64(0),
 		BPO1Time:                u64(0),
 		BPO2Time:                u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -575,7 +580,7 @@ var Forks = map[string]*params.ChainConfig{
 		OsakaTime:               u64(0),
 		BPO1Time:                u64(0),
 		BPO2Time:                u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -607,7 +612,7 @@ var Forks = map[string]*params.ChainConfig{
 		BPO1Time:                u64(0),
 		BPO2Time:                u64(0),
 		BPO3Time:                u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -640,7 +645,7 @@ var Forks = map[string]*params.ChainConfig{
 		BPO1Time:                u64(0),
 		BPO2Time:                u64(0),
 		BPO3Time:                u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -674,7 +679,7 @@ var Forks = map[string]*params.ChainConfig{
 		BPO2Time:                u64(0),
 		BPO3Time:                u64(0),
 		BPO4Time:                u64(0),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
@@ -709,7 +714,7 @@ var Forks = map[string]*params.ChainConfig{
 		BPO2Time:                u64(0),
 		BPO3Time:                u64(0),
 		BPO4Time:                u64(15_000),
-		DepositContractAddress:  params.MainnetChainConfig.DepositContractAddress,
+		DepositContractAddress:  ethDepositContract,
 		BlobScheduleConfig: &params.BlobScheduleConfig{
 			Cancun: params.DefaultCancunBlobConfig,
 			Prague: params.DefaultPragueBlobConfig,
